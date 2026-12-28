@@ -98,11 +98,59 @@ const PAGE = {
   button:hover { color: var(--texte); }
   :focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
   #message { margin: 4px 0 0; min-height: 1.5em; font-size: 15px; overflow-wrap: anywhere; }
+
+  /* Pliable fermé (écran court et large) ou petit téléphone : tout est plus compact */
+  @media (max-width: 599px) and (min-aspect-ratio: 62/100) {
+    main { padding: 20px 20px 12px; }
+    header {
+      display: grid; grid-template-columns: auto 1fr; column-gap: 16px;
+      align-items: center; text-align: left; margin-bottom: 16px;
+    }
+    .photo { width: 76px; height: 76px; margin: 0; grid-row: 1 / 3; font-size: 32px; }
+    h1 { font-size: 25px; align-self: end; }
+    header p { margin: 2px 0 0; font-size: 15px; line-height: 1.35; align-self: start; }
+    ul { gap: 8px; }
+    .lien { min-height: 48px; padding: 8px 16px; }
+    .avant { min-height: 56px; margin-bottom: 14px; }
+    footer { margin-top: 8px; }
+    #message { margin: 0; min-height: 0; }
+  }
+
+  /* Pliable ouvert, tablette, ordinateur : deux colonnes égales, la pliure tombe entre les deux */
+  @media (min-width: 600px) {
+    main {
+      max-width: 960px; min-height: 100vh; min-height: 100dvh;
+      padding: 24px;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 48px; align-content: center; align-items: center;
+    }
+    .avant { margin-bottom: 0; }
+    footer { grid-column: 1 / -1; }
+  }
+  @media (min-width: 600px) and (min-height: 560px) {
+    .photo { width: 144px; height: 144px; font-size: 60px; }
+    h1 { font-size: 36px; }
+    .lien { min-height: 64px; }
+    .avant { min-height: 76px; }
+  }
+
+  /* Téléphone tourné à l'horizontale : peu de hauteur */
+  @media (min-width: 600px) and (max-height: 459px) {
+    main { padding: 12px 24px; }
+    .photo { width: 80px; height: 80px; margin-bottom: 8px; }
+    header { margin-bottom: 14px; }
+    ul { gap: 8px; }
+    .lien { min-height: 46px; padding: 8px 16px; }
+    footer { margin-top: 4px; }
+    #message { margin: 0; min-height: 0; }
+  }
+
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main>
+  <div>
   <header>
     <div class="photo" id="photo"></div>
     <h1 id="pseudo"></h1>
@@ -113,6 +161,7 @@ const PAGE = {
     <span></span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </a>
+  </div>
 
   <nav aria-label="Mes réseaux"><ul id="reseaux"></ul></nav>
 
