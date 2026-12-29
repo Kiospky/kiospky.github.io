@@ -32,6 +32,27 @@ const PAGE = {
 };
 </script>
 
+<script>
+// Reconnaît l'iPhone Duo et le Galaxy Z Fold 8 pour leur donner l'interface pliable
+async function estPliable(nav, ecran) {
+  // iPhone Duo : Safari ne donne pas le modèle, mais son écran est bien moins allongé
+  // que celui des autres iPhone (environ 1,4 contre 1,8 ou plus) et plus petit qu'un iPad
+  const court = Math.min(ecran.width, ecran.height);
+  const long = Math.max(ecran.width, ecran.height);
+  const apple = /iPhone/.test(nav.userAgent) || (/Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1);
+  if (apple) return court < 700 && long / court < 1.6;
+
+  // Galaxy Z Fold 8 : modèle SM-F971
+  if (/SM-F971/.test(nav.userAgent)) return true;
+  if (!nav.userAgentData?.getHighEntropyValues) return false;
+  const { model } = await nav.userAgentData.getHighEntropyValues(["model"]);
+  return /SM-F971/.test(model || "");
+}
+estPliable(navigator, screen)
+  .then((oui) => document.documentElement.classList.toggle("pliable", oui))
+  .catch(() => {});
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiospky | Mes liens</title>
 <meta name="description" content="Kiospky, créateur de contenu jeux vidéo sur Nintendo. Tous mes réseaux au même endroit.">
@@ -99,52 +120,54 @@ const PAGE = {
   :focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
   #message { margin: 4px 0 0; min-height: 1.5em; font-size: 15px; overflow-wrap: anywhere; }
 
-  /* Pliable fermé (écran court et large) ou petit téléphone : tout est plus compact */
-  @media (max-width: 599px) and (min-aspect-ratio: 62/100) {
-    main { padding: 20px 20px 12px; }
-    header {
+  /* Interface réservée à l'iPhone Duo et au Galaxy Z Fold 8 (classe "pliable" ajoutée par le script du haut).
+     Tous les autres appareils utilisent uniquement les styles ci-dessus. */
+
+  /* Fermé : tout est plus compact */
+  @media (max-width: 559px) {
+    .pliable main { padding: 20px 20px 12px; }
+    .pliable header {
       display: grid; grid-template-columns: auto 1fr; column-gap: 16px;
       align-items: center; text-align: left; margin-bottom: 16px;
     }
-    .photo { width: 76px; height: 76px; margin: 0; grid-row: 1 / 3; font-size: 32px; }
-    h1 { font-size: 25px; align-self: end; }
-    header p { margin: 2px 0 0; font-size: 15px; line-height: 1.35; align-self: start; }
-    ul { gap: 8px; }
-    .lien { min-height: 48px; padding: 8px 16px; }
-    .avant { min-height: 56px; margin-bottom: 14px; }
-    footer { margin-top: 8px; }
-    #message { margin: 0; min-height: 0; }
+    .pliable .photo { width: 76px; height: 76px; margin: 0; grid-row: 1 / 3; font-size: 32px; }
+    .pliable h1 { font-size: 25px; align-self: end; }
+    .pliable header p { margin: 2px 0 0; font-size: 15px; line-height: 1.35; align-self: start; }
+    .pliable ul { gap: 8px; }
+    .pliable .lien { min-height: 48px; padding: 8px 16px; }
+    .pliable .avant { min-height: 56px; margin-bottom: 14px; }
+    .pliable footer { margin-top: 8px; }
+    .pliable #message { margin: 0; min-height: 0; }
   }
 
-  /* Pliable ouvert, tablette, ordinateur : deux colonnes égales, la pliure tombe entre les deux */
-  @media (min-width: 600px) {
-    main {
+  /* Ouvert : deux colonnes égales, la pliure tombe entre les deux */
+  @media (min-width: 560px) {
+    .pliable main {
       max-width: 960px; min-height: 100vh; min-height: 100dvh;
       padding: 24px;
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       column-gap: 48px; align-content: center; align-items: center;
     }
-    .avant { margin-bottom: 0; }
-    footer { grid-column: 1 / -1; }
+    .pliable .avant { margin-bottom: 0; }
+    .pliable footer { grid-column: 1 / -1; }
   }
-  @media (min-width: 600px) and (min-height: 560px) {
-    .photo { width: 144px; height: 144px; font-size: 60px; }
-    h1 { font-size: 36px; }
-    .lien { min-height: 64px; }
-    .avant { min-height: 76px; }
-  }
-
-  /* Téléphone tourné à l'horizontale : peu de hauteur */
-  @media (min-width: 600px) and (max-height: 459px) {
-    main { padding: 12px 24px; }
-    .photo { width: 80px; height: 80px; margin-bottom: 8px; }
-    header { margin-bottom: 14px; }
-    ul { gap: 8px; }
-    .lien { min-height: 46px; padding: 8px 16px; }
-    footer { margin-top: 4px; }
-    #message { margin: 0; min-height: 0; }
+  @media (min-width: 560px) and (min-height: 560px) {
+    .pliable .photo { width: 144px; height: 144px; font-size: 60px; }
+    .pliable h1 { font-size: 36px; }
+    .pliable .lien { min-height: 64px; }
+    .pliable .avant { min-height: 76px; }
   }
 
+  /* Fermé et tourné à l'horizontale : peu de hauteur */
+  @media (min-width: 560px) and (max-height: 459px) {
+    .pliable main { padding: 12px 24px; }
+    .pliable .photo { width: 80px; height: 80px; margin-bottom: 8px; }
+    .pliable header { margin-bottom: 14px; }
+    .pliable ul { gap: 8px; }
+    .pliable .lien { min-height: 46px; padding: 8px 16px; }
+    .pliable footer { margin-top: 4px; }
+    .pliable #message { margin: 0; min-height: 0; }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
